@@ -63,3 +63,39 @@ test (`tests/common/test_providers_live.py`, runs only with `AGENTLAB_RUN_LIVE=1
 - `SecretStr` keeps the API key out of logs; `.get_secret_value()` is the one deliberate unwrap.
 - Unit tests patch the model classes with fakes, so they are free and offline. One live test
   proves the real key and model work: `POST /v1/messages` returned 200 with Claude Haiku 5.5.
+
+## 001 Budget Agent, Task 3: hello agent, one agent, one tool (2026-12-17)
+
+**Built:** `budget_agent/tools.py` (`calculate_budget_breakdown`), `prompts.py` (short first
+`BUDGET_PROMPT`), `agent.py` (`build_budget_agent`), `budget_agent/cli.py` (`lab budget ask`,
+`--show-messages`), `common/messages.py` (`format_messages`), `common/chat.py` (`run_ask`,
+streaming with `stream_async`), and `lab --verbose`. 18 new offline tests.
+
+**Departures from the specs**
+- No conversation manager yet: one question per run doesn't need memory management. Task 5 adds
+  `common/memory.py` with the chat command.
+- `common/errors.py` (tailored provider error hints) is left for Task 5. For now the CLI prints
+  one line, `Error: <type>: <message>`, and the full traceback with `--verbose`.
+- Task 2's "Done when" (`AGENTLAB_PROVIDER=bogus uv run lab budget ask hi`) needed this command,
+  so it was checked here: it prints the provider help and exits with code 2.
+
+**First real run** (`claude-haiku-5-5`): 4 messages, exactly the loop in design §1. Answer used
+$2,500 / $1,500 / $1,000 from the tool.
+
+### What each message in the loop was (my own words)
+
+Written with Claude at my request; reread and adjust in my own words.
+
+1. **user:** my question, plus (sent behind the scenes) the system prompt and the tool's
+   description that Strands built from the docstring and type hints.
+2. **assistant:** Claude doesn't answer yet. It replies with only a tool request: the name
+   `calculate_budget_breakdown` and the arguments `{"monthly_income": 5000}`. The model never
+   runs code; it asks.
+3. **user:** Strands ran my Python function and sent its output back as a `toolResult`. It is a
+   "user" message because the model only knows two sides: itself, and everything else.
+4. **assistant:** the final answer, built from the tool's exact numbers ($2,500 / $1,500 /
+   $1,000) plus the 2-3 next steps the prompt asks for. On my own run it started with a
+   `reasoningContent` block: Claude thinking privately before writing, which is not shown.
+
+**The loop in one line:** question -> tool request -> tool result -> answer. Strands repeats the
+middle two steps as often as the model asks for tools, then stops when the model just answers.

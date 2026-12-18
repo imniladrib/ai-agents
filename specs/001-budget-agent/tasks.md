@@ -12,7 +12,7 @@ About 3–4 hours. Work through the tasks in order. A task is done when its "Don
   - Done when: `uv run lab --version` prints both versions, and `uv run pytest` runs.
   - _Requirements: 1.1–1.7, 7.5_
 
-- [ ] **2. Shared configuration and provider factory**
+- [x] **2. Shared configuration and provider factory**
   - [x] 2.1 Implement `common/config.py` (design §4), with `SecretStr` for the API key and `model_id_for(role)`.
   - [x] 2.2 Fail fast on a missing or invalid provider, listing the options and the settings each needs.
   - [x] 2.3 Implement `common/providers.py` (design §5) with lazy imports; log the provider and model ID, never secrets.
@@ -20,10 +20,10 @@ About 3–4 hours. Work through the tasks in order. A task is done when its "Don
   - Done when: tests pass, and `AGENTLAB_PROVIDER=bogus uv run lab budget ask hi` prints the helpful error.
   - _Requirements: 2.1–2.9_
 
-- [ ] **3. Hello agent: one agent, one tool**
-  - [ ] 3.1 Implement `calculate_budget_breakdown` with unit tests (typical, custom percentages, invalid income, percentages that do not sum to 100).
-  - [ ] 3.2 Write a short first `BUDGET_PROMPT` and `build_budget_agent` with only this tool.
-  - [ ] 3.3 Implement `common/messages.py` and `common/chat.run_ask` with `--show-messages`, and `lab budget ask`.
+- [x] **3. Hello agent: one agent, one tool**
+  - [x] 3.1 Implement `calculate_budget_breakdown` with unit tests (typical, custom percentages, invalid income, percentages that do not sum to 100).
+  - [x] 3.2 Write a short first `BUDGET_PROMPT` and `build_budget_agent` with only this tool.
+  - [x] 3.3 Implement `common/messages.py` and `common/chat.run_ask` with `--show-messages`, and `lab budget ask`.
   - Done when: `uv run lab budget ask --show-messages "I earn $5,000 a month. How should I split it?"` shows the tool request, the tool result, and an answer with $2,500, $1,500, and $1,000. In `NOTES.md`, write what each message in the loop was.
   - _Requirements: 3.1–3.4, 7.1, 7.3_
 
