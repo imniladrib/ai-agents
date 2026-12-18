@@ -287,7 +287,10 @@ def _evaluate(node: ast.expr) -> Decimal:
         # A plain number. bool is excluded because True/False are technically ints in Python.
         case ast.Constant(value=int() | float() as value) if not isinstance(value, bool):
             # Decimal(str(0.1)) is exactly 0.1; Decimal(0.1) would copy float's tiny error.
-            return Decimal(str(value))
+            # The size check applies to plain numbers too, not only to results: Python reads
+            # "1e309" as float infinity, and an 81-digit number is far over the cap. Both would
+            # otherwise skip the check when the expression is just that one number.
+            return _check_size(Decimal(str(value)))
 
         # left <op> right, for example 2 + 3. Both sides are computed first, recursively.
         case ast.BinOp(left=left, op=op, right=right) if type(op) in _BINARY_OPERATORS:

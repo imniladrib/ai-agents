@@ -186,6 +186,7 @@ def test_bucket_is_an_enum_for_the_model():
         ("10 / 4", "2.5"),
         ("10 / 3", "≈ 3.3333333333"),  # rounded, and marked as approximate
         ("2 ** 100", str(2**100)),  # exact, not rounded to 28 digits (bug found in Task 4.3)
+        ("1e50", "1" + "0" * 50),  # exactly at the cap is still allowed
     ],
 )
 def test_calculator_arithmetic(expression, answer):
@@ -201,6 +202,11 @@ def test_calculator_arithmetic(expression, answer):
         ("9 ** 9 ** 9", "exponents larger than 100"),  # would otherwise run for ages
         ("2 ** 101", "exponents larger than 100"),
         ("(10 ** 50) * 100", "too large"),  # bug found in Task 4.3: printed 10,000 digits
+        # Plain numbers must be checked too (bug found in review): "1e309" is float infinity,
+        # and printed "1e309 = Infinity"; an 81-digit number slipped past the 1e50 cap.
+        ("1e309", "too large"),
+        ("9" * 81, "too large"),
+        ("1e309 + 1", "too large"),
         ("2 +", "not a valid arithmetic expression"),
         ("1" * 201, "longer than 200 characters"),
     ],

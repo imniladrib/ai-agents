@@ -185,3 +185,17 @@ code layout, and a "Projects" section.
 
 **Next project (002):** save conversations with Strands' `FileSessionManager` (JSON files on
 disk, `sessions/` is already git-ignored), then long-term memory of facts across chats.
+
+## 001 Budget Agent, review fix: calculator size check on plain numbers (2026-12-18)
+
+**Found by review:** `calculator("1e309")` returned `1e309 = Infinity`, and an 81-digit number
+passed the 1e50 cap unchanged. `_check_size` ran on every operator's result, but not on a
+plain number, so an expression that was just one number skipped it. (Python reads `1e309` as
+float infinity.) My Task 4 tests covered big *results* (`10**50 * 100`), not big *inputs*.
+
+**Fix:** constants go through `_check_size` too, so infinity and anything over 1e50 is refused
+with "the result is too large". 4 new tests: `1e309`, an 81-digit number, `1e309 + 1`, and
+`1e50` exactly at the cap (still allowed). 113 offline tests pass.
+
+**Lesson:** test the edges of every input, not only of results. A limit only protects you if
+every path goes through it.
