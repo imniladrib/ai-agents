@@ -13,10 +13,10 @@ About 3–4 hours. Work through the tasks in order. A task is done when its "Don
   - _Requirements: 1.1–1.7, 7.5_
 
 - [ ] **2. Shared configuration and provider factory**
-  - [ ] 2.1 Implement `common/config.py` (design §4), with `SecretStr` for the API key and `model_id_for(role)`.
-  - [ ] 2.2 Fail fast on a missing or invalid provider, listing the options and the settings each needs.
-  - [ ] 2.3 Implement `common/providers.py` (design §5) with lazy imports; log the provider and model ID, never secrets.
-  - [ ] 2.4 Unit tests: settings validation, per-role override, and the factory for all three providers with the model classes patched.
+  - [x] 2.1 Implement `common/config.py` (design §4), with `SecretStr` for the API key and `model_id_for(role)`.
+  - [x] 2.2 Fail fast on a missing or invalid provider, listing the options and the settings each needs.
+  - [x] 2.3 Implement `common/providers.py` (design §5) with lazy imports; log the provider and model ID, never secrets.
+  - [x] 2.4 Unit tests: settings validation, per-role override, and the factory for all three providers with the model classes patched.
   - Done when: tests pass, and `AGENTLAB_PROVIDER=bogus uv run lab budget ask hi` prints the helpful error.
   - _Requirements: 2.1–2.9_
 

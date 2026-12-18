@@ -44,3 +44,22 @@ providers that accept it.
 **New `Agent` options seen but not used today:** `session_manager`, `memory_manager`, `hooks`,
 `plugins`, `structured_output_model`, `retry_strategy`. Later projects (sessions, structured output,
 guardrails) will meet these.
+
+## 001 Budget Agent, Task 2: configuration and provider factory (2026-12-17)
+
+**Built:** `common/config.py` (`Settings`, `load_settings()`, `ConfigError`, `model_id_for(role)`)
+and `common/providers.py` (`build_model(role, settings)`), with 21 offline unit tests and one live
+test (`tests/common/test_providers_live.py`, runs only with `AGENTLAB_RUN_LIVE=1`).
+
+**Departures from the specs**
+- `anthropic` gets no `temperature` (Task 1.5 finding). R2.7 applies to `bedrock` and `ollama`.
+- `BedrockModel` also gets `max_tokens`, like the other two (it accepts it in 1.70.0).
+- Extra fail-fast check: `AGENTLAB_PROVIDER=anthropic` without `ANTHROPIC_API_KEY` stops at startup.
+  A blank `ANTHROPIC_API_KEY=` (as copied from `.env.example`) counts as missing.
+
+**What I learned**
+- The model is a swappable dependency: agent code asks `build_model("budget", settings)` and never
+  names a provider. Changing `AGENTLAB_PROVIDER` in `.env` switches every agent.
+- `SecretStr` keeps the API key out of logs; `.get_secret_value()` is the one deliberate unwrap.
+- Unit tests patch the model classes with fakes, so they are free and offline. One live test
+  proves the real key and model work: `POST /v1/messages` returned 200 with Claude Haiku 5.5.
