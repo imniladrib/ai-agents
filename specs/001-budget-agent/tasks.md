@@ -34,12 +34,12 @@ About 3–4 hours. Work through the tasks in order. A task is done when its "Don
   - Done when: "I make $5,000 a month and spend $800 on dining out. Is this too much?" calls `analyze_spending_pattern` (check with `--show-messages`).
   - _Requirements: 3.5–3.7, 4.1–4.4, 5.1, 5.6_
 
-- [ ] **5. Full Budget Agent and streaming chat**
-  - [ ] 5.1 Write the full `BUDGET_PROMPT` (design §7).
-  - [ ] 5.2 Implement `common/chat.run_chat` with streaming, `/history`, `/reset`, and `/quit`; and `lab budget chat`.
-  - [ ] 5.3 Implement `common/errors.friendly_error` and `--verbose`.
-  - [ ] 5.4 Add `make_conversation_manager` (summarizing default, sliding option) with unit tests.
-  - [ ] 5.5 Add one live test (`@pytest.mark.live`) for the dining question.
+- [x] **5. Full Budget Agent and streaming chat**
+  - [x] 5.1 Write the full `BUDGET_PROMPT` (design §7).
+  - [x] 5.2 Implement `common/chat.run_chat` with streaming, `/history`, `/reset`, and `/quit`; and `lab budget chat`.
+  - [x] 5.3 Implement `common/errors.friendly_error` and `--verbose`.
+  - [x] 5.4 Add `make_conversation_manager` (summarizing default, sliding option) with unit tests.
+  - [x] 5.5 Add one live test (`@pytest.mark.live`) for the dining question.
   - Done when, in `lab budget chat`:
     - the answer streams in;
     - "Make me a pie chart of that budget" writes a PNG;

@@ -1,7 +1,8 @@
 """The `lab` command. Each project registers its own subcommand here.
 
     lab --version
-    lab budget ask "..."            (001 Budget Agent)
+    lab budget ask "..."            (001 Budget Agent: one question)
+    lab budget chat                 (001 Budget Agent: a conversation)
     lab --verbose budget ask "..."  (also show log lines and full error tracebacks)
 
 It is listed under [project.scripts] in pyproject.toml, which is how `uv run lab` finds main().
@@ -16,7 +17,7 @@ from importlib.metadata import PackageNotFoundError, version
 
 from agentlab import __version__
 from agentlab.budget_agent import cli as budget_cli
-from agentlab.common.config import ConfigError
+from agentlab.common.config import ConfigError, load_settings
 
 # Exit codes: the number a program hands back to the shell. 0 means success. Scripts and CI
 # can check it, for example `lab budget ask hi || echo "it failed"`.
@@ -76,12 +77,21 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_ERROR
     except Exception as exc:
         # Anything else, for example the network is down or the API key was rejected.
-        # Task 5 (common/errors.py) turns the common ones into tailored one-line hints.
         if args.verbose:
             raise  # show the full traceback for debugging
-        print(f"Error: {type(exc).__name__}: {exc}", file=sys.stderr)
+        from agentlab.common.errors import friendly_error
+
+        print(f"Error: {friendly_error(exc, _settings_or_none())}", file=sys.stderr)
         print("Run again with --verbose for details.", file=sys.stderr)
         return EXIT_ERROR
+
+
+def _settings_or_none():
+    """The settings, if they load; used only to make an error message more specific."""
+    try:
+        return load_settings()
+    except ConfigError:
+        return None
 
 
 if __name__ == "__main__":

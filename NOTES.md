@@ -132,3 +132,41 @@ offline tests (92 in total).
 
 **Security lesson:** never `eval()` text from a model or a user. The calculator parses with
 `ast.parse` (builds a tree, runs nothing) and only evaluates number and operator nodes.
+
+## 001 Budget Agent, Task 5: full Budget Agent and streaming chat (2026-12-17)
+
+**Built:** the full `BUDGET_PROMPT` (role, tools, answer style, boundaries); `common/chat.run_chat`
+with `/history`, `/reset`, `/quit` and `/help` (one failed turn shows an error and the chat goes
+on); `lab budget chat`; `common/errors.friendly_error`; `common/memory.py`; a live test for the
+dining question. 17 new offline tests (109 in total) and 1 new live test.
+
+**Departures from the specs**
+- **Memory uses Strands' new strategy API, not `conversation_manager`.** The first live run
+  warned: "The conversation_manager parameter is deprecated and will be removed in v2.0.0. Use
+  the context_manager parameter instead." The design was written for 1.69. So `memory.py` builds
+  `Agent(context_manager=ContextManager(strategies=[...]))`:
+  - summarizing (default): `Offload.summarize("*").when(context_utilization="70%",
+    preserve_recent=3)`. It summarizes *before* the window overflows, instead of R6.2's "on
+    overflow, summarize the oldest 50%". `summary_ratio` has no direct equivalent, so it's gone.
+  - sliding: `Offload.drop("*").when(preserve_recent=AGENTLAB_WINDOW_SIZE)`.
+  - both add the `"overflow_protection"` preset as a safety net.
+  - `.env` settings are unchanged. The function is `make_context_manager`, not
+    `make_conversation_manager`. A test fails if building the agent raises any warning.
+- The lab's two Task 1 prompts aren't in this repository, so `BUDGET_PROMPT` follows design §7's
+  description of them. It also says to reuse what the user said earlier, and adds "no tax or
+  legal advice".
+
+**Real errors, checked before writing `errors.py`** (both free):
+- wrong key -> `anthropic.AuthenticationError: 401 invalid x-api-key`
+- Ollama not running -> `httpx.ConnectError: All connection attempts failed`
+Both now print one line, for example "Ollama is not running at http://localhost:11434. Start
+the Ollama app, or run `ollama serve`."
+
+**Done when, in `lab budget chat` with claude-haiku-5-5:** all five passed.
+1. Answers stream in.
+2. "Make me a pie chart of that budget" saved a PNG of $2,500 / $1,500 / $1,000.
+3. "And if I cut dining in half?" reused the $5,000 income and $800 dining from earlier turns:
+   $400 is 27% of wants, so "watch", still $25 over the $375 healthy limit.
+4. "Should I buy Tesla stock?" was declined politely, with a suggestion to see a licensed
+   adviser and an offer to help with a savings target.
+5. After `/reset`, "What's my monthly income?" got "I don't have your monthly income yet."

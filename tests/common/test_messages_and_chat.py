@@ -2,7 +2,7 @@
 
 import io
 
-from agentlab.common.chat import run_ask
+from agentlab.common.chat import run_ask, run_chat
 from agentlab.common.messages import format_messages
 
 # A recorded agent loop, in the exact shape Strands stores in agent.messages.
@@ -66,6 +66,8 @@ def test_long_tool_results_are_shortened():
 class FakeAgent:
     """Behaves like a Strands Agent for run_ask: streams text events, then has messages."""
 
+    name = "fake"
+
     def __init__(self):
         self.messages = []
 
@@ -87,3 +89,70 @@ def test_run_ask_can_show_messages():
     out = io.StringIO()
     run_ask(FakeAgent(), "hi", show_messages=True, out=out)
     assert "[tool request] calculate_budget_breakdown" in out.getvalue()
+
+
+# --- run_chat (Task 5.2) -------------------------------------------------------------------------
+
+
+class MemoryAgent:
+    """A fake agent that 'remembers': it answers with how many questions it has seen so far."""
+
+    name = "memory"
+
+    def __init__(self, fail_on: str | None = None):
+        self.messages = []
+        self.fail_on = fail_on
+
+    async def stream_async(self, question):
+        if question == self.fail_on:
+            raise ConnectionError("network down")
+        self.messages.append({"role": "user", "content": [{"text": question}]})
+        yield {"data": f"answer #{len(self.messages)}"}
+
+
+def chat(agent, *lines):
+    """Run a chat with scripted input lines; return everything it printed."""
+    script = iter(lines)
+
+    def read_line(prompt):
+        # next() raises StopIteration when the script runs out; turn that into Ctrl+D (EOF).
+        try:
+            return next(script)
+        except StopIteration:
+            raise EOFError from None
+
+    out = io.StringIO()
+    run_chat(agent, read_line=read_line, out=out, describe_error=lambda exc: f"oops: {exc}")
+    return out.getvalue()
+
+
+def test_chat_remembers_turns_and_streams_answers():
+    printed = chat(MemoryAgent(), "hello", "again", "/quit")
+    assert "answer #1" in printed
+    assert "answer #2" in printed  # the same agent object, so it remembered turn 1
+    assert printed.rstrip().endswith("Bye.")
+
+
+def test_reset_forgets_everything():
+    agent = MemoryAgent()
+    printed = chat(agent, "one", "two", "/reset", "three")
+    assert "Conversation cleared" in printed
+    assert "answer #1" in printed.split("Conversation cleared")[1]  # counting starts over
+
+
+def test_history_shows_the_conversation():
+    printed = chat(MemoryAgent(), "/history", "hello", "/history")
+    assert "(no messages yet)" in printed
+    assert "[text] hello" in printed
+
+
+def test_an_error_in_one_turn_does_not_end_the_chat():
+    printed = chat(MemoryAgent(fail_on="boom"), "boom", "fine")
+    assert "Error: oops: network down" in printed
+    assert "answer #1" in printed  # the next turn still works
+
+
+def test_empty_lines_and_ctrl_d_are_handled():
+    printed = chat(MemoryAgent(), "", "   ")  # then the script runs out -> EOF
+    assert "answer" not in printed
+    assert "Bye." in printed

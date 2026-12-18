@@ -26,6 +26,7 @@ from agentlab.budget_agent.tools import (
     calculator,
 )
 from agentlab.common.config import Settings
+from agentlab.common.memory import make_context_manager
 from agentlab.common.providers import build_model
 
 # The agent's role name. It picks the model (AGENTLAB_MODEL_ID_BUDGET overrides the default)
@@ -51,6 +52,9 @@ def build_budget_agent(settings: Settings) -> Agent:
             create_financial_chart,  # draw a pie chart (the only tool that writes a file)
             calculator,  # any other arithmetic, safely
         ],
+        # Short-term memory: how the chat history is kept short enough for the model (memory.py).
+        # Always keep the newest 3 messages word for word (the lab's setting).
+        context_manager=make_context_manager(settings, preserve_recent=3),
         # By default Strands prints the answer to the screen as it streams. We turn that off
         # because common/chat.py prints the text itself, in one consistent way for all agents.
         callback_handler=None,
