@@ -1,3 +1,10 @@
+# Shared rules for every project in this repository. Each project can add its own .gitignore.
+
+# Secrets: never commit real settings (API keys live in each project's .env)
+.env
+.env.*
+!.env.example
+
 # Python
 __pycache__/
 *.py[cod]
@@ -8,18 +15,13 @@ dist/
 build/
 *.egg-info/
 
-# Secrets: never commit real settings
-.env
-.env.*
-!.env.example
-
 # Generated at runtime
 outputs/
 sessions/
 logs/
 .cache/
 
-# OS / editor
+# Editors and macOS
 .DS_Store
 .vscode/
 .idea/
