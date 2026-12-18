@@ -48,10 +48,10 @@ About 3–4 hours. Work through the tasks in order. A task is done when its "Don
     - `/reset` makes it forget the income.
   - _Requirements: 5.1–5.5, 6.1–6.4, 7.2–7.4_
 
-- [ ] **6. README and wrap-up**
-  - [ ] 6.1 Write the README: setup with uv, each provider and its cost, and a "Projects" section (R8).
-  - [ ] 6.2 If you can, try the same five questions with two providers and note the differences in `NOTES.md` (tool use, quality, speed).
-  - [ ] 6.3 Commit, and tag `001-budget-agent-done`.
+- [x] **6. README and wrap-up**
+  - [x] 6.1 Write the README: setup with uv, each provider and its cost, and a "Projects" section (R8).
+  - [ ] 6.2 If you can, try the same five questions with two providers and note the differences in `NOTES.md` (tool use, quality, speed). _(skipped for now: only Anthropic is set up)_
+  - [x] 6.3 Commit, and tag `001-budget-agent-done`.
   - _Requirements: 8.1–8.2_
 
 **Project checkpoint:** you can explain the agent loop from your own `--show-messages` output.

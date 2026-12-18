@@ -170,3 +170,18 @@ the Ollama app, or run `ollama serve`."
 4. "Should I buy Tesla stock?" was declined politely, with a suggestion to see a licensed
    adviser and an offer to help with a savings target.
 5. After `/reset`, "What's my monthly income?" got "I don't have your monthly income yet."
+
+## 001 Budget Agent, Task 6: README and wrap-up (2026-12-17)
+
+**Built:** the README: what the agent does, two Mermaid diagrams (the parts, and the agent loop
+from a real two-tool run), setup with uv, each provider and its cost, usage, development, the
+code layout, and a "Projects" section.
+
+**Departures from the specs**
+- 6.2 (compare two providers) is skipped for now: only Anthropic is set up. To do it later,
+  install Ollama, set `AGENTLAB_PROVIDER=ollama`, and rerun the Task 5 chat.
+- Diagrams are Mermaid (text in the README, drawn by GitHub), not image files, so they stay
+  in git next to the code and are easy to keep up to date.
+
+**Next project (002):** save conversations with Strands' `FileSessionManager` (JSON files on
+disk, `sessions/` is already git-ignored), then long-term memory of facts across chats.
