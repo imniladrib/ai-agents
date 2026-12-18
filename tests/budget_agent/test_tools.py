@@ -9,7 +9,11 @@ import math
 
 import pytest
 
-from agentlab.budget_agent.tools import calculate_budget_breakdown
+from agentlab.budget_agent.tools import (
+    analyze_spending_pattern,
+    calculate_budget_breakdown,
+    calculator,
+)
 
 
 def numbers(result: str) -> dict:
@@ -89,3 +93,139 @@ def test_tool_spec_the_model_receives():
     assert schema["required"] == ["monthly_income"]
     assert schema["properties"]["monthly_income"]["type"] == "number"
     assert "Must be greater than 0" in schema["properties"]["monthly_income"]["description"]
+
+
+# ================================================================================================
+# analyze_spending_pattern (Task 4.1, Requirement 3.5-3.7)
+# ================================================================================================
+
+
+def test_lab_example_dining_800_on_5000_is_high():
+    # The spec's example: $800 is 16% of income and 53% of the $1,500 wants bucket -> high.
+    data = numbers(analyze_spending_pattern(monthly_income=5000, category="dining", amount=800))
+    assert data["share_of_income_pct"] == 16.0
+    assert data["share_of_bucket_pct"] == 53.3
+    assert data["bucket_budget"] == 1500.0
+    assert data["status"] == "high"
+    assert data["healthy_limit"] == 375.0  # "healthy is $375 or less"
+    assert 2 <= len(data["suggestions"]) <= 3
+
+
+# Boundaries: exactly 25% of the bucket is still "healthy", exactly 50% is still "watch".
+@pytest.mark.parametrize(
+    ("amount", "expected"),
+    [
+        (0, "healthy"),
+        (375, "healthy"),  # exactly 25% of $1,500
+        (375.01, "watch"),  # one cent over
+        (750, "watch"),  # exactly 50%
+        (750.01, "high"),  # one cent over
+    ],
+)
+def test_status_boundaries(amount, expected):
+    result = analyze_spending_pattern(monthly_income=5000, category="dining", amount=amount)
+    assert numbers(result)["status"] == expected
+
+
+def test_boundary_holds_for_awkward_income():
+    # $3,333 * 30% * 25% = $249.975. Float noise must not push "exactly 25%" into "watch".
+    exact_quarter = 3333 * 0.30 * 0.25
+    result = analyze_spending_pattern(monthly_income=3333, category="fun", amount=exact_quarter)
+    assert numbers(result)["status"] == "healthy"
+
+
+def test_other_buckets_use_their_own_share():
+    # needs bucket = 50% of $4,000 = $2,000; $1,200 rent is 60% of it -> high.
+    result = analyze_spending_pattern(
+        monthly_income=4000, category="rent", amount=1200, bucket="needs"
+    )
+    assert numbers(result)["bucket_budget"] == 2000.0
+    assert numbers(result)["status"] == "high"
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"monthly_income": 0}, "monthly_income must be a positive amount"),
+        ({"amount": -5}, "amount must be 0 or more"),
+        ({"category": "  "}, "category is empty"),
+        ({"bucket": "fun"}, "bucket must be one of needs, wants, savings"),
+    ],
+)
+def test_spending_bad_input_returns_error(kwargs, message):
+    args = {"monthly_income": 5000, "category": "dining", "amount": 100, **kwargs}
+    result = analyze_spending_pattern(**args)
+    assert result.startswith("Error")
+    assert message in result
+
+
+def test_bucket_is_an_enum_for_the_model():
+    # Literal["needs", "wants", "savings"] becomes a JSON-schema enum: the model is told the
+    # only allowed values, instead of guessing from the description.
+    schema = analyze_spending_pattern.tool_spec["inputSchema"]["json"]
+    assert schema["properties"]["bucket"]["enum"] == ["needs", "wants", "savings"]
+
+
+# ================================================================================================
+# calculator (Task 4.3, Requirement 5.6)
+# ================================================================================================
+
+
+@pytest.mark.parametrize(
+    ("expression", "answer"),
+    [
+        ("2 + 3 * 4", "14"),  # precedence: * before +
+        ("(2 + 3) * 4", "20"),  # parentheses first
+        ("2 ** 3 ** 2", "512"),  # ** groups right to left: 2 ** 9
+        ("-2 ** 2", "-4"),  # Python rule: ** before the minus sign
+        ("7 // 2", "3"),
+        ("7 % 2", "1"),
+        ("0.1 + 0.2", "0.3"),  # exact with Decimal (float would give 0.30000000000000004)
+        ("1500 * 0.2", "300"),
+        ("2500.50 - 1800.25", "700.25"),
+        ("10 / 4", "2.5"),
+        ("10 / 3", "≈ 3.3333333333"),  # rounded, and marked as approximate
+        ("2 ** 100", str(2**100)),  # exact, not rounded to 28 digits (bug found in Task 4.3)
+    ],
+)
+def test_calculator_arithmetic(expression, answer):
+    assert calculator(expression=expression) == f"{expression} = {answer}"
+
+
+@pytest.mark.parametrize(
+    ("expression", "message"),
+    [
+        ("1 / 0", "division by zero"),
+        ("5 // 0", "division by zero"),
+        ("0 / 0", "has no valid result"),
+        ("9 ** 9 ** 9", "exponents larger than 100"),  # would otherwise run for ages
+        ("2 ** 101", "exponents larger than 100"),
+        ("(10 ** 50) * 100", "too large"),  # bug found in Task 4.3: printed 10,000 digits
+        ("2 +", "not a valid arithmetic expression"),
+        ("1" * 201, "longer than 200 characters"),
+    ],
+)
+def test_calculator_refuses_bad_maths(expression, message):
+    result = calculator(expression=expression)
+    assert result.startswith("Error")
+    assert message in result
+
+
+# SECURITY: none of these may run. Each is code, not arithmetic.
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "__import__('os').getcwd()",  # the spec's example: a function call
+        "__import__('os').system('echo hacked')",
+        "open('/etc/passwd').read()",
+        "x + 1",  # a variable name
+        "(1).__class__",  # an attribute
+        "'5' * 3",  # a string
+        "[1, 2] * 2",  # a list
+        "True + 1",  # bool is technically a number in Python; we don't allow it
+        "lambda: 1",
+    ],
+)
+def test_calculator_never_runs_code(expression):
+    result = calculator(expression=expression)
+    assert result.startswith("Error")

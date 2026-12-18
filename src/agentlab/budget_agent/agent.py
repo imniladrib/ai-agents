@@ -18,8 +18,13 @@ from __future__ import annotations
 
 from strands import Agent
 
+from agentlab.budget_agent.charts import create_financial_chart
 from agentlab.budget_agent.prompts import BUDGET_PROMPT
-from agentlab.budget_agent.tools import calculate_budget_breakdown
+from agentlab.budget_agent.tools import (
+    analyze_spending_pattern,
+    calculate_budget_breakdown,
+    calculator,
+)
 from agentlab.common.config import Settings
 from agentlab.common.providers import build_model
 
@@ -34,13 +39,18 @@ def build_budget_agent(settings: Settings) -> Agent:
         # Identity: used in logs now, and by other agents in a later multi-agent project.
         name=ROLE,
         agent_id=ROLE,
-        description="Budgeting: splits a monthly income into needs, wants and savings.",
+        description="Budgeting, spending analysis, savings maths, and budget charts.",
         # The brain. Which company and model is decided in .env, not here (Task 2).
         model=build_model(ROLE, settings),
         system_prompt=BUDGET_PROMPT,
-        # Task 3 gives the agent ONE tool, so the loop is easy to follow.
-        # Task 4 adds analyze_spending_pattern, create_financial_chart and calculator.
-        tools=[calculate_budget_breakdown],
+        # The model sees all four tools (name + docstring + schema) on every request, and
+        # CHOOSES which to call, if any, from the question. Good docstrings = good choices.
+        tools=[
+            calculate_budget_breakdown,  # split an income 50/30/20
+            analyze_spending_pattern,  # is one category too high?
+            create_financial_chart,  # draw a pie chart (the only tool that writes a file)
+            calculator,  # any other arithmetic, safely
+        ],
         # By default Strands prints the answer to the screen as it streams. We turn that off
         # because common/chat.py prints the text itself, in one consistent way for all agents.
         callback_handler=None,

@@ -27,10 +27,10 @@ About 3–4 hours. Work through the tasks in order. A task is done when its "Don
   - Done when: `uv run lab budget ask --show-messages "I earn $5,000 a month. How should I split it?"` shows the tool request, the tool result, and an answer with $2,500, $1,500, and $1,000. In `NOTES.md`, write what each message in the loop was.
   - _Requirements: 3.1–3.4, 7.1, 7.3_
 
-- [ ] **4. More tools**
-  - [ ] 4.1 Implement `analyze_spending_pattern` with thresholds in one constant. Test the lab's example ($800 on $5,000 is `high`; `healthy` is $375 or less) and values exactly at 25% and 50% of the bucket.
-  - [ ] 4.2 Implement `create_financial_chart` with the Agg backend; tests write to a temporary directory and cover empty, negative, and non-numeric data.
-  - [ ] 4.3 Implement `calculator` (design §6) with unit tests: precedence and parentheses, decimals, division by zero, a huge exponent, and rejected input such as `__import__('os').getcwd()`. Give the agent all four tools.
+- [x] **4. More tools**
+  - [x] 4.1 Implement `analyze_spending_pattern` with thresholds in one constant. Test the lab's example ($800 on $5,000 is `high`; `healthy` is $375 or less) and values exactly at 25% and 50% of the bucket.
+  - [x] 4.2 Implement `create_financial_chart` with the Agg backend; tests write to a temporary directory and cover empty, negative, and non-numeric data.
+  - [x] 4.3 Implement `calculator` (design §6) with unit tests: precedence and parentheses, decimals, division by zero, a huge exponent, and rejected input such as `__import__('os').getcwd()`. Give the agent all four tools.
   - Done when: "I make $5,000 a month and spend $800 on dining out. Is this too much?" calls `analyze_spending_pattern` (check with `--show-messages`).
   - _Requirements: 3.5–3.7, 4.1–4.4, 5.1, 5.6_
 

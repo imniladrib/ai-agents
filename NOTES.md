@@ -99,3 +99,36 @@ Written with Claude at my request; reread and adjust in my own words.
 
 **The loop in one line:** question -> tool request -> tool result -> answer. Strands repeats the
 middle two steps as often as the model asks for tools, then stops when the model just answers.
+
+## 001 Budget Agent, Task 4: more tools (2026-12-17)
+
+**Built:** `analyze_spending_pattern` and `calculator` in `tools.py`, `create_financial_chart` in
+`charts.py`; the agent now has all four tools, and the prompt says when to prefer each. 51 new
+offline tests (92 in total).
+
+**Departures from the specs**
+- `bucket` is `Literal["needs", "wants", "savings"]`, not `str`: Strands turns it into a JSON
+  schema `enum`, so the model is told the only valid values.
+- Charts use `matplotlib.figure.Figure` directly instead of `pyplot` + `matplotlib.use("Agg")`:
+  no GUI, no global state, no backend switch. Still headless (R4.3).
+- `calculator` computes with `Decimal` (60 digits), not float: `0.1 + 0.2 = 0.3` exactly, like
+  Java's BigDecimal. Results over 1e50 are refused; non-whole results show 10 decimal places
+  and start with `≈` when rounded.
+- Spending status compares the bucket share rounded to 9 decimals, so float noise can't flip
+  an exact 25% or 50% boundary (tested with a $3,333 income).
+
+**Bugs the tests caught while building the calculator**
+- `2 ** 100` printed `...205000` instead of `...205376`: Decimal's default precision is 28
+  digits and it rounds silently. Fixed with a 60-digit context.
+- `(10**100)**100` printed a 10,000-digit number. Fixed with the 1e50 result cap.
+
+**Real runs (claude-haiku-5-5)**
+- Done when: the dining question called `analyze_spending_pattern` with `bucket: "wants"` and
+  answered high, 16% of income, 53% of wants, healthy limit $375.
+- "Split $6,000 and show me a chart": the loop ran twice (6 messages):
+  `calculate_budget_breakdown`, then `create_financial_chart` with the amounts from the first
+  result, then the answer. The model chains tools by itself, using one tool's output as the
+  next tool's input.
+
+**Security lesson:** never `eval()` text from a model or a user. The calculator parses with
+`ast.parse` (builds a tree, runs nothing) and only evaluates number and operator nodes.
