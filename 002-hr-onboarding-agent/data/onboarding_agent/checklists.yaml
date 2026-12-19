@@ -1,0 +1,121 @@
+# Onboarding checklist templates: one list of tasks per role.
+#
+# HOW IT IS USED (Task 3): when a new hire says "I'm an engineer", our code copies the `engineer`
+# list into that person's own saved data and marks every item as not done. This file is only the
+# template, so it never changes while the agent runs.
+#
+# YAML IN 30 SECONDS: `key: value` is a pair, `- ` starts an item in a list, and indentation shows
+# what belongs to what (like the braces in JSON). Spring's application.yml is the same format.
+#
+# EACH ITEM HAS FOUR FIELDS:
+#   id       short unique name that the code uses, for example to mark the item as done
+#   title    the text a person reads
+#   owner    who does it: new_hire, manager, it or hr
+#   due_day  the day it is due, counted from the start date (1 = the first day)
+#
+# The first five items are the same in every role. Their deadlines match the handbook.
+
+engineer:
+  - id: laptop-setup
+    title: Pick up and set up your laptop
+    owner: new_hire
+    due_day: 1
+  - id: enable-mfa
+    title: Turn on multi-factor authentication
+    owner: new_hire
+    due_day: 1
+  - id: conflict-disclosure
+    title: Tell your manager and HR about any outside job or business interest
+    owner: new_hire
+    due_day: 5
+  - id: security-training
+    title: Complete the Security Basics course
+    owner: new_hire
+    due_day: 14
+  - id: benefits-enrollment
+    title: Enroll in benefits
+    owner: new_hire
+    due_day: 30
+  # Engineer only
+  - id: repo-access
+    title: Give access to the code repositories
+    owner: it
+    due_day: 2
+  - id: dev-environment
+    title: Set up your development environment
+    owner: new_hire
+    due_day: 3
+  - id: first-code-change
+    title: Ship your first small code change
+    owner: new_hire
+    due_day: 10
+
+sales:
+  - id: laptop-setup
+    title: Pick up and set up your laptop
+    owner: new_hire
+    due_day: 1
+  - id: enable-mfa
+    title: Turn on multi-factor authentication
+    owner: new_hire
+    due_day: 1
+  - id: conflict-disclosure
+    title: Tell your manager and HR about any outside job or business interest
+    owner: new_hire
+    due_day: 5
+  - id: security-training
+    title: Complete the Security Basics course
+    owner: new_hire
+    due_day: 14
+  - id: benefits-enrollment
+    title: Enroll in benefits
+    owner: new_hire
+    due_day: 30
+  # Sales only
+  - id: crm-access
+    title: Give access to the customer database (CRM)
+    owner: it
+    due_day: 2
+  - id: shadow-sales-calls
+    title: Listen in on three customer calls
+    owner: new_hire
+    due_day: 10
+  - id: practice-demo
+    title: Give a practice product demo to your manager
+    owner: new_hire
+    due_day: 20
+
+manager:
+  - id: laptop-setup
+    title: Pick up and set up your laptop
+    owner: new_hire
+    due_day: 1
+  - id: enable-mfa
+    title: Turn on multi-factor authentication
+    owner: new_hire
+    due_day: 1
+  - id: conflict-disclosure
+    title: Tell your manager and HR about any outside job or business interest
+    owner: new_hire
+    due_day: 5
+  - id: security-training
+    title: Complete the Security Basics course
+    owner: new_hire
+    due_day: 14
+  - id: benefits-enrollment
+    title: Enroll in benefits
+    owner: new_hire
+    due_day: 30
+  # Manager only
+  - id: approval-access
+    title: Give approval rights in the HR portal
+    owner: hr
+    due_day: 2
+  - id: team-one-on-ones
+    title: Hold a first one-on-one with each team member
+    owner: new_hire
+    due_day: 10
+  - id: team-goals
+    title: Agree on team goals with your own manager
+    owner: new_hire
+    due_day: 30

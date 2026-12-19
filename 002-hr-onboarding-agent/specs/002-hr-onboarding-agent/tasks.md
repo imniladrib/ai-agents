@@ -2,10 +2,10 @@
 
 About 3–4 hours. Prerequisite: 001 is tagged `001-budget-agent-done`. A task is done when its "Done when" line is true and lint and tests pass.
 
-- [ ] **1. Handbook data and search**
-  - [ ] 1.1 Write 6–8 short fictional handbook files for "Riverbend Analytics" under `data/onboarding_agent/handbook/`, each with 2–4 `##` sections. Include at least one specific fact per file that a test can look for (for example, "New hires accrue 1.5 days of PTO per month").
-  - [ ] 1.2 Write `data/onboarding_agent/checklists.yaml` with templates for `engineer`, `sales`, and `manager` (6–10 items each).
-  - [ ] 1.3 Implement `search.py` (design §4) and unit tests: "how much PTO do I get" ranks the PTO section first; a nonsense query returns nothing.
+- [x] **1. Handbook data and search**
+  - [x] 1.1 Write 6–8 short fictional handbook files for "Riverbend Analytics" under `data/onboarding_agent/handbook/`, each with 2–4 `##` sections. Include at least one specific fact per file that a test can look for (for example, "New hires accrue 1.5 days of PTO per month").
+  - [x] 1.2 Write `data/onboarding_agent/checklists.yaml` with templates for `engineer`, `sales`, and `manager` (6–10 items each).
+  - [x] 1.3 Implement `search.py` (design §4) and unit tests: "how much PTO do I get" ranks the PTO section first; a nonsense query returns nothing.
   - Done when: tests pass.
   - _Requirements: 1.1–1.4_
 
