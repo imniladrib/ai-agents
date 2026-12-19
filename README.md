@@ -7,7 +7,7 @@ new idea to the last.
 | # | Project | What it teaches | Status |
 |---|---|---|---|
 | 001 | [Budget Agent](001-budget-agent/) | The agent loop: model + prompt + tools, tool calling, streaming chat, short-term memory, swappable model providers | Done |
-| 002 | Sessions and long-term memory | Saving conversations to files, then remembering facts across chats | Next |
+| 002 | [HR Onboarding Agent](002-hr-onboarding-agent/) | Saved sessions, agent state, structured output, answers that cite their source | In progress |
 
 ## How each project is built
 
@@ -37,7 +37,7 @@ ai-agents/
 ├── README.md              this index
 ├── .gitignore             shared rules (.env, .venv, outputs/, ...)
 ├── 001-budget-agent/
-└── 002-.../               next
+└── 002-hr-onboarding-agent/
 ```
 
 New projects get the next number: `NNN-<what-it-is>`.
