@@ -1,8 +1,10 @@
 """The `lab` command for 002. Copied from 001, without the budget commands.
 
     lab --version
+    lab onboarding ask "..."            (one question, one answer)
+    lab --verbose onboarding ask "..."  (also show log lines and full error tracebacks)
 
-Coming with the tasks: `lab onboarding ask` (Task 2), `chat` (Task 3) and `plan` (Task 5).
+Coming with the tasks: `lab onboarding chat` (Task 3) and `plan` (Task 5).
 
 It is listed under [project.scripts] in pyproject.toml, which is how `uv run lab` finds main().
 """
@@ -16,6 +18,7 @@ from importlib.metadata import PackageNotFoundError, version
 
 from agentlab import __version__
 from agentlab.common.config import ConfigError, load_settings
+from agentlab.onboarding_agent import cli as onboarding_cli
 
 # Exit codes: the number a program hands back to the shell. 0 means success. Scripts and CI
 # can check it, for example `lab onboarding ask hi || echo "it failed"`.
@@ -43,8 +46,9 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="show log lines (provider, model, HTTP calls) and full error tracebacks",
     )
-    # Task 2 plugs the `onboarding` commands in here, the way 001 registered `budget`.
-    parser.add_subparsers(dest="command", metavar="<command>")
+    subparsers = parser.add_subparsers(dest="command", metavar="<command>")
+    # Plug in the `onboarding` commands. Their details live in onboarding_agent/cli.py.
+    onboarding_cli.register(subparsers)
     return parser
 
 

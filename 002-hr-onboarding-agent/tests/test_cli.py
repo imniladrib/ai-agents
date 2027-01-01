@@ -1,4 +1,4 @@
-"""Tests for the `lab` command itself. The onboarding commands get their own tests in Task 2."""
+"""Tests for the `lab` command itself. See also onboarding_agent/test_cli.py."""
 
 import pytest
 

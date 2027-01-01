@@ -9,9 +9,9 @@ About 3–4 hours. Prerequisite: 001 is tagged `001-budget-agent-done`. A task i
   - Done when: tests pass.
   - _Requirements: 1.1–1.4_
 
-- [ ] **2. Agent with handbook answers**
-  - [ ] 2.1 Implement the `search_handbook` tool and `ONBOARDING_PROMPT` (design §6).
-  - [ ] 2.2 Implement `build_onboarding_agent` without a session first, and `lab onboarding ask`.
+- [x] **2. Agent with handbook answers**
+  - [x] 2.1 Implement the `search_handbook` tool and `ONBOARDING_PROMPT` (design §6).
+  - [x] 2.2 Implement `build_onboarding_agent` without a session first, and `lab onboarding ask`.
   - Done when: `lab onboarding ask --show-messages "How much PTO do new hires get?"` calls `search_handbook` and cites the PTO file; "What's the company's stock price?" gets "I don't know; please ask HR."
   - _Requirements: 2.1–2.3_
 
